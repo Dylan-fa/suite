@@ -55,8 +55,6 @@ services:
         condition: service_healthy
       memcached:
         condition: service_started
-      tinyproxy:
-        condition: service_started
 
   bmo.feed:
     platform: linux/amd64
@@ -464,7 +462,6 @@ services:
       - local-dev:/home/phab
       - ../review:/home/phab/review
     depends_on:
-      - tinyproxy
       - phabricator.test
       - bmo.test
       - bmo.feed
@@ -491,13 +488,18 @@ services:
   # Proxies
   ###########################
 
-  tinyproxy:
+  gateway:
     platform: linux/amd64
-    build:
-      context: docker/tinyproxy
-      dockerfile: ./Dockerfile
+    image: nginx:alpine
     ports:
-      - "1080:1080"
+      - "80:80"
+    volumes:
+      - "./docker/gateway/default.conf:/etc/nginx/conf.d/default.conf:ro"
+    depends_on:
+      - phabricator.test
+      - lando.test
+      - autoland.hg.test
+      - product-details.test
 
   phabricator.test:
     platform: linux/amd64
@@ -519,14 +521,12 @@ services:
         ]
     depends_on:
       - phabricator
-      - tinyproxy
 
   lando.test:
     platform: linux/amd64
     build: ../lando/nginx
     depends_on:
       - lando
-      - tinyproxy
     volumes:
       - ../lando/staticfiles:/code/staticfiles
       - ../lando/media:/mediafiles
@@ -543,7 +543,6 @@ services:
       test: ["CMD", "curl", "-sfk", "http://localhost", "-o/dev/null"]
     depends_on:
       - autoland.hg
-      - tinyproxy
 
   product-details.test:
     platform: linux/amd64
@@ -553,8 +552,6 @@ services:
       - ./docker/product-details/site.conf:/etc/nginx/conf.d/default.conf:ro
       - ./docker/product-details/1.0:/www/data/1.0
     restart: on-failure
-    depends_on:
-      - tinyproxy
 
 ###########################
 # Volumes

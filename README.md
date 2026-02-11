@@ -98,24 +98,23 @@ The `./suite` script transparently apply the overrides if the file is present.
 
 ## Accessing the websites provided by the suite
 
-### Firefox configuration
+### Configure your hosts file
 
-You can either configure an existing Firefox instance to use our
-proxy, or run a preconfigured Firefox.
+To access the local services, add the following entries to your system's hosts file:
 
-**To configure your current browser**:
+```
+127.0.0.1  bmo.test
+127.0.0.1  phabricator.test
+127.0.0.1  lando.test
+127.0.0.1  hg.test
+127.0.0.1  product-details.test
+```
 
-1. Open `Options -> Network Proxy -> Settings`
-2. Choose the `Manual Proxy Configuration` radio button
-3. Set `HTTP Proxy` to `localhost` and `Port` to `1080`.
+**On Linux/macOS**: Edit `/etc/hosts` as root (e.g., `sudo nano /etc/hosts`)
 
-**To run Firefox with an empty profile**:
+**On Windows**: Edit `C:\Windows\System32\drivers\etc\hosts` as Administrator
 
-1. Please set the environment variable `FIREFOX_CMD` to `/path/to/firefox` if
-   your system does not recognize the `firefox` command.
-2. In a new terminal, run `firefox-proxy`, or
-   `firefox-proxy $(docker-machine ip)` if you are using `docker-machine`.
-3. A new browser with an empty profile will open.
+No proxy configuration is needed - services are accessed directly via the gateway running on port 80.
 
 ### Websites provided by the suite
 
